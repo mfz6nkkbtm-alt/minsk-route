@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Минск: две столицы — одна история</title>
+<meta name="description" content="Историко-культурный маршрут по Минску для гостей из России: 10 остановок, 8 км пешком, интерактивная карта и честные метки связей двух стран.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Минск: две столицы — одна история">
+<meta property="og:description" content="10 остановок от вокзала до проспекта Победителей. Где история российская, где общая, а где своя, белорусская.">
+<meta property="og:image" content="https://mfz6nkkbtm-alt.github.io/minsk-route/img/og.jpg">
+<meta property="og:url" content="https://mfz6nkkbtm-alt.github.io/minsk-route/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&family=PT+Mono&display=swap">
+<style>
+/* Макет: журнальный разворот — карта-«вклейка» слева, лента остановок справа; на телефоне всё в одну колонку.
+   Шрифты PT (ParaType, проект «Общедоступные шрифты народов РФ») — кириллица как родной материал. */
+:root {
+  --paper: #F3ECE0; --card: #FFFDF9; --ink: #26231F; --muted: #6C6357; --line: #DCD1BF;
+  --bordo: #7A1F2B; --gold: #9C7638; --gold-soft: #E9DCC3;
+  --t-R: #7A1F2B; --t-O: #9C7638; --t-B: #3A4A57; --t-S: #4F6E4B;
+  --display: "PT Serif", "Cambria", Georgia, serif;
+  --body: "PT Sans", "Calibri", "Segoe UI", system-ui, sans-serif;
+  --mono: "PT Mono", "Consolas", ui-monospace, monospace;
+  --map-filter: none;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1B1917; --card: #24211E; --ink: #EEE6D8; --muted: #A99F90; --line: #3B362F;
+  --bordo: #D0697A; --gold: #D2AE6E; --gold-soft: #3A3226;
+  --t-R: #D0697A; --t-O: #D2AE6E; --t-B: #93A9BC; --t-S: #95B990; --map-filter: brightness(.82) contrast(1.05); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #1B1917; --card: #24211E; --ink: #EEE6D8; --muted: #A99F90; --line: #3B362F;
+  --bordo: #D0697A; --gold: #D2AE6E; --gold-soft: #3A3226;
+  --t-R: #D0697A; --t-O: #D2AE6E; --t-B: #93A9BC; --t-S: #95B990; --map-filter: brightness(.82) contrast(1.05); color-scheme: dark }
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px }
+a { color: var(--bordo) }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+
+/* шапка */
+.masthead { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--line) }
+.kicker { font: 700 13px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px }
+h1 { font: 700 clamp(34px, 6vw, 68px)/1.0 var(--display); margin: 0; letter-spacing: -.01em; text-wrap: balance }
+h1 em { font-style: italic; font-weight: 400; color: var(--bordo) }
+.sub { font: italic 400 19px/1.4 var(--display); color: var(--muted); margin: 12px 0 0; max-width: 46ch }
+.stats { display: flex; gap: 28px; margin: 0; padding: 0; list-style: none }
+.stats li { display: grid }
+.stats b { font: 700 34px/1 var(--display); color: var(--bordo); font-variant-numeric: tabular-nums }
+.stats span { font-size: 13px; color: var(--muted) }
+
+/* основная сетка */
+.layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; margin-top: 28px; align-items: start }
+.mapcol { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px) }
+.map { position: relative; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgba(0,0,0,.45); background: var(--card) }
+.map img { display: block; width: 100%; height: auto; filter: var(--map-filter) }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.mk { cursor: pointer; transition: opacity .2s }
+.mk .halo { fill: #fff } .mk .num { font: 700 30px var(--body); fill: #fff; text-anchor: middle }
+.mk .lead { stroke: #2B2B2E; stroke-width: 3.5 } .mk .dot { fill: #2B2B2E }
+.mk:hover .halo, .mk:focus .halo, .mk.on .halo { fill: #E8C77F }
+.mk.dim { opacity: .22 }
+.mk:focus { outline: none } .mk:focus-visible .halo { fill: #E8C77F; stroke: #2B2B2E; stroke-width: 3 }
+.legend { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 6px; font-size: 15px }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
+.muted { color: var(--muted) }
+
+/* фильтры-метки */
+.filters { margin-top: 18px; padding: 14px 16px; background: var(--card); border-radius: 6px; border: 1px solid var(--line) }
+.filters p { margin: 0 0 10px; font-size: 14px; color: var(--muted) }
+.filters .row { display: flex; flex-wrap: wrap; gap: 8px }
+.flt, .chip { font: 700 13px/1 var(--body); letter-spacing: .02em; border-radius: 999px; padding: 7px 11px; border: 1.5px solid currentColor; background: transparent }
+.flt { cursor: pointer }
+.flt[aria-pressed="true"] { color: var(--card) !important; background: var(--ink); border-color: var(--ink) }
+.chip-R { color: var(--t-R) } .chip-O { color: var(--t-O) } .chip-B { color: var(--t-B) } .chip-S { color: var(--t-S) }
+.chip { padding: 4px 9px; font-size: 12px; border-width: 1px }
+.chip-main { border-width: 2px }
+
+/* лента остановок */
+.feed { display: grid; gap: 26px; min-width: 0 }
+.stop { background: var(--card); border-radius: 6px; padding: 22px 22px 18px; border: 1px solid var(--line); scroll-margin-top: 16px; transition: opacity .2s, box-shadow .2s }
+.stop.on { box-shadow: 0 0 0 3px var(--ch) }
+.stop.dim { opacity: .35 }
+.stop-head { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start }
+.badge { font: 700 40px/0.9 var(--display); color: var(--ch); font-variant-numeric: tabular-nums; min-width: 1.4em }
+.eyebrow { margin: 0 0 4px; font: 700 12px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+h3 { font: 700 26px/1.15 var(--display); margin: 0 0 8px; text-wrap: balance }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+figure { margin: 16px 0 0 }
+figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; display: block }
+figcaption { font: 12px/1.4 var(--mono); color: var(--muted); margin-top: 6px }
+.lede { font: 400 19px/1.45 var(--display); margin: 14px 0 }
+.meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; padding: 12px 0; border-block: 1px solid var(--line) }
+.meta dt { font: 700 11px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.meta dd { margin: 3px 0 0; font-size: 15px }
+details summary { cursor: pointer; font-weight: 700; color: var(--bordo); padding: 6px 0 }
+.full { max-width: 68ch } .full p { margin: .7em 0 }
+.full strong { color: var(--ink) }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
+.btn { font: 700 14px/1 var(--body); text-decoration: none; padding: 11px 14px; border-radius: 4px; background: var(--bordo); color: #fff }
+.btn-ghost { background: transparent; color: var(--bordo); border: 1.5px solid var(--bordo) }
+
+/* нижние разделы */
+section.band { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line) }
+h2 { font: 700 32px/1.1 var(--display); margin: 0 0 18px }
+.tl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 28px }
+.tl li { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: baseline }
+.tl-y { font: 700 15px var(--mono); color: var(--bordo) } .tl-n { font: 12px var(--mono); color: var(--muted); text-decoration: none }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px }
+.cols h4 { font: 700 18px/1.2 var(--display); margin: 0 0 8px }
+.cols p, .cols li { font-size: 15.5px }
+.cols ul { padding-left: 18px; margin: 0 }
+footer { margin-top: 48px; font-size: 13px; color: var(--muted) }
+
+@media (max-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr) } .mapcol { position: static }
+  .masthead { grid-template-columns: minmax(0, 1fr) } .cols { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 520px) {
+  .meta { grid-template-columns: minmax(0, 1fr) } .stats { gap: 18px } .stats b { font-size: 28px }
+  .stop { padding: 18px 16px 16px } h3 { font-size: 23px } .badge { font-size: 32px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+
+/* ---- лендинг ---- */
+html { scroll-behavior: smooth }
+.hero { position: relative; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); color: #fff; background: #1d1b19 }
+.hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; z-index: 0 }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22,19,17,.92) 0%, rgba(22,19,17,.78) 45%, rgba(22,19,17,.25) 100%); z-index: 1 }
+@media (max-width: 700px) { .hero::before { background: rgba(22,19,17,.72) } }
+.hero .inner { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: clamp(72px, 12vw, 150px) max(16px, env(safe-area-inset-right, 0px)) clamp(48px, 8vw, 96px) max(16px, env(safe-area-inset-left, 0px)) }
+.hero .kicker { color: #E3C48A }
+.hero h1 { color: #fff; max-width: 14ch; font-size: clamp(40px, 8vw, 92px) }
+.hero h1 em { color: #E3C48A }
+.hero .sub { color: #EDE5D8; font-size: clamp(18px, 2.2vw, 23px); max-width: 40ch }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px }
+.cta .btn { font-size: 16px; padding: 15px 20px }
+.cta .btn-light { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.75) }
+.hero .stats { margin-top: 40px }
+.hero .stats b { color: #fff } .hero .stats span { color: #D8CDBB }
+.hero .credit { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 10px; font: 11px var(--mono); color: rgba(255,255,255,.7) }
+.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px }
+.why h3 { font-size: 22px } .why p { margin: 0; color: var(--muted) }
+.why .n { font: 700 40px/1 var(--display); color: var(--gold); display: block; margin-bottom: 10px }
+.tags4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
+.tag4 { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px }
+.tag4 .L { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; font: 700 22px var(--display) }
+.tag4 h4 { font: 700 19px/1.2 var(--display); margin: 12px 0 6px } .tag4 p { margin: 0; font-size: 15px; color: var(--muted) }
+.lead-in { font: 400 20px/1.5 var(--display); max-width: 62ch; margin: -4px 0 24px; color: var(--muted) }
+.about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 36px; align-items: start }
+.about p { margin: 0 0 12px; max-width: 62ch }
+.dl { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 12px }
+.dl .btn { text-align: center }
+@media (max-width: 920px) { .why, .about { grid-template-columns: minmax(0, 1fr) } .tags4 { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 480px) { .tags4 { grid-template-columns: minmax(0, 1fr) } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="bg" src="img/vorota2.jpg" alt="" fetchpriority="high">
+  <div class="inner">
+    <p class="kicker">Историко-культурный маршрут · для гостей из России</p>
+    <h1>Минск: две столицы&nbsp;— <em>одна история</em></h1>
+    <p class="sub">Десять остановок от вокзала, куда приходит поезд из Москвы, до проспекта Победителей. У каждой — честная метка: где история российская, где общая, а где своя, белорусская.</p>
+    <div class="cta"><a class="btn" href="#route">Начать маршрут</a><a class="btn btn-light" href="guide.pdf" download>Путеводитель PDF</a></div>
+    <ul class="stats" aria-label="Маршрут в цифрах"><li><b>10</b><span>остановок</span></li><li><b>8,1</b><span>км пешком</span></li><li><b>≈5,5</b><span>часа с музеями</span></li></ul>
+  </div>
+  <span class="credit">Ворота Минска · фото: Jurasikt, CC BY 3.0</span>
+</header>
+<div class="wrap">
+  <section class="band" style="margin-top:8px;border-top:0">
+    <h2>Почему этот маршрут</h2>
+    <div class="why">
+      <div><span class="n">1</span><h3>Начинается у поезда</h3><p>Первая точка — Ворота Минска у вокзала Минск-Пассажирский. Вышли из вагона — и вы уже на маршруте.</p></div>
+      <div><span class="n">2</span><h3>8 км без возвратов</h3><p>Одна линия через центр и вдоль Свислочи. Порядок проверен по пешеходному графу OpenStreetMap: хронологический обход вышел бы почти 19 км.</p></div>
+      <div><span class="n">3</span><h3>Честно о связях</h3><p>Мы не приписываем каждому месту «российский след». Метки показывают, что здесь общее, а что — самостоятельное белорусское наследие.</p></div>
+    </div>
+  </section>
+  <section class="band">
+    <h2>Как читать метки</h2>
+    <div class="tags4">
+      <div class="tag4"><span class="L" style="background:var(--t-R)">Р</span><h4>Россия</h4><p>Непосредственно российский исторический сюжет. Пример: I съезд РСДРП, 1898.</p></div>
+      <div class="tag4"><span class="L" style="background:var(--t-O)">О</span><h4>Общая история</h4><p>Российская империя и СССР. Пример: Площадь Победы, Остров слёз.</p></div>
+      <div class="tag4"><span class="L" style="background:var(--t-B)">Б</span><h4>Беларусь</h4><p>Самостоятельное белорусское наследие. Пример: Раковское и Троицкое предместья.</p></div>
+      <div class="tag4"><span class="L" style="background:var(--t-S)">С</span><h4>Современность</h4><p>Современные связи двух стран. Пример: новое здание музея ВОВ, 2014.</p></div>
+    </div>
+  </section>
+  <section class="band" id="route">
+    <h2>Маршрут</h2>
+    <p class="lead-in">Нажмите на номер на карте, чтобы перейти к остановке. Кнопки в карточках строят пеший путь к следующей точке в Яндекс Картах или Google Maps.</p>
+<div class="layout" style="margin-top:0">
+    <aside class="mapcol">
+      <div class="map">
+        <img src="img/map_base.jpg" alt="Карта маршрута по центру Минска: от вокзала до проспекта Победителей" width="1206" height="1206">
+        <svg viewBox="0 0 1206 1206" aria-label="Точки маршрута"><g class="mk" data-n="1" data-tags="O" tabindex="0" role="button" aria-label="Остановка 1: Ворота Минска">
+<circle cx="493.4" cy="1086.7" r="34" class="halo"/><circle cx="493.4" cy="1086.7" r="29" fill="#B8925A"/><text x="493.4" y="1096.7" class="num">1</text></g>
+<g class="mk" data-n="2" data-tags="B R" tabindex="0" role="button" aria-label="Остановка 2: Национальный художественный музей">
+<circle cx="700.1" cy="830.0" r="34" class="halo"/><circle cx="700.1" cy="830.0" r="29" fill="#B8925A"/><text x="700.1" y="840.0" class="num">2</text></g>
+<g class="mk" data-n="3" data-tags="R O" tabindex="0" role="button" aria-label="Остановка 3: Дом-музей I съезда РСДРП"><line x1="954.3" y1="457.0" x2="910.3" y2="465.0" class="lead"/><circle cx="954.3" cy="457.0" r="7" class="dot"/>
+<circle cx="910.3" cy="465.0" r="34" class="halo"/><circle cx="910.3" cy="465.0" r="29" fill="#7A1F2B"/><text x="910.3" y="475.0" class="num">3</text></g>
+<g class="mk" data-n="4" data-tags="O R" tabindex="0" role="button" aria-label="Остановка 4: Площадь Победы"><line x1="1036.6" y1="423.0" x2="1080.6" y2="415.0" class="lead"/><circle cx="1036.6" cy="423.0" r="7" class="dot"/>
+<circle cx="1080.6" cy="415.0" r="34" class="halo"/><circle cx="1080.6" cy="415.0" r="29" fill="#7A1F2B"/><text x="1080.6" y="425.0" class="num">4</text></g>
+<g class="mk" data-n="5" data-tags="B O" tabindex="0" role="button" aria-label="Остановка 5: Троицкое предместье"><line x1="582.4" y1="449.5" x2="596.4" y2="501.5" class="lead"/><circle cx="582.4" cy="449.5" r="7" class="dot"/>
+<circle cx="596.4" cy="501.5" r="34" class="halo"/><circle cx="596.4" cy="501.5" r="29" fill="#3A4A57"/><text x="596.4" y="511.5" class="num">5</text></g>
+<g class="mk" data-n="6" data-tags="O B" tabindex="0" role="button" aria-label="Остановка 6: Остров слёз"><line x1="557.0" y1="384.7" x2="543.0" y2="332.7" class="lead"/><circle cx="557.0" cy="384.7" r="7" class="dot"/>
+<circle cx="543.0" cy="332.7" r="34" class="halo"/><circle cx="543.0" cy="332.7" r="29" fill="#3A4A57"/><text x="543.0" y="342.7" class="num">6</text></g>
+<g class="mk" data-n="7" data-tags="O" tabindex="0" role="button" aria-label="Остановка 7: Горельеф «Солидарность»"><line x1="512.8" y1="562.7" x2="556.8" y2="592.7" class="lead"/><circle cx="512.8" cy="562.7" r="7" class="dot"/>
+<circle cx="556.8" cy="592.7" r="34" class="halo"/><circle cx="556.8" cy="592.7" r="29" fill="#3A4A57"/><text x="556.8" y="602.7" class="num">7</text></g>
+<g class="mk" data-n="8" data-tags="B" tabindex="0" role="button" aria-label="Остановка 8: Раковское предместье"><line x1="405.3" y1="566.2" x2="359.3" y2="580.2" class="lead"/><circle cx="405.3" cy="566.2" r="7" class="dot"/>
+<circle cx="359.3" cy="580.2" r="34" class="halo"/><circle cx="359.3" cy="580.2" r="29" fill="#3A4A57"/><text x="359.3" y="590.2" class="num">8</text></g>
+<g class="mk" data-n="9" data-tags="O S R" tabindex="0" role="button" aria-label="Остановка 9: Музей истории Великой Отечественной войны"><line x1="170.0" y1="120.0" x2="118.0" y2="80.0" class="lead"/><circle cx="170.0" cy="120.0" r="7" class="dot"/>
+<circle cx="118.0" cy="80.0" r="34" class="halo"/><circle cx="118.0" cy="80.0" r="29" fill="#2B2B2E"/><text x="118.0" y="90.0" class="num">9</text></g>
+<g class="mk" data-n="10" data-tags="O" tabindex="0" role="button" aria-label="Остановка 10: Стела «Минск — город-герой»"><line x1="175.6" y1="135.4" x2="221.6" y2="175.4" class="lead"/><circle cx="175.6" cy="135.4" r="7" class="dot"/>
+<circle cx="221.6" cy="175.4" r="34" class="halo"/><circle cx="221.6" cy="175.4" r="29" fill="#2B2B2E"/><text x="221.6" y="185.4" class="num">10</text></g></svg>
+      </div>
+      <ul class="legend"><li><span class="sw" style="background:#B8925A"></span><b>I.</b> Прибытие: город из руин <span class="muted">· № 1, 2</span></li><li><span class="sw" style="background:#7A1F2B"></span><b>II.</b> Ось Независимости: от партии до Победы <span class="muted">· № 3, 4</span></li><li><span class="sw" style="background:#3A4A57"></span><b>III.</b> Берега Свислочи: старый город и новая память <span class="muted">· № 5, 6, 7, 8</span></li><li><span class="sw" style="background:#2B2B2E"></span><b>IV.</b> Проспект Победителей: город-герой <span class="muted">· № 9, 10</span></li></ul>
+      <div class="filters">
+        <p>Показать остановки по типу связи с Россией:</p>
+        <div class="row"><button type="button" class="flt chip-R" data-tag="R" aria-pressed="false" id="flt-R">Р · Россия</button><button type="button" class="flt chip-O" data-tag="O" aria-pressed="false" id="flt-O">О · Общая история</button><button type="button" class="flt chip-B" data-tag="B" aria-pressed="false" id="flt-B">Б · Беларусь</button><button type="button" class="flt chip-S" data-tag="S" aria-pressed="false" id="flt-S">С · Современность</button></div>
+      </div>
+    </aside>
+
+    <main class="feed">
+<article class="stop" id="stop-1" data-tags="O" style="--ch:#B8925A">
+  <header class="stop-head">
+    <span class="badge">01</span>
+    <div><p class="eyebrow">Глава I · Прибытие: город из руин</p>
+    <h3>Ворота Минска</h3><div class="chips"><span class="chip chip-O chip-main" title="Общая история Российской империи и СССР">О · Общая история</span></div></div>
+  </header>
+  <figure><img src="img/vorota.jpg" alt="Ворота Минска" loading="lazy">
+    <figcaption>Фото: Hanna Zelenko, CC BY-SA 3.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Две башни у вокзала, построенные на месте руин, которые в 1945 году видел из окна поезда Сталин</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>Привокзальная площадь</dd></div><div><dt>На месте</dt><dd>15 мин</dd></div><div><dt>Дальше</dt><dd>пешком по ул. Кирова и Ленина · 1,2 км · 16 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Вы выходите из вагона поезда «Москва —
+Минск» и через пару минут видите их: две белые башни, между которыми
+начинается город. Летом 1945 года на этом месте их ещё не было — были
+руины.</p>
+<p><strong>История.</strong> 15 июля 1945 года на минском вокзале на 25
+минут остановился поезд Сталина, ехавшего на Потсдамскую конференцию. По
+воспоминаниям первого секретаря ЦК КП(б)Б П. К. Пономаренко, гости
+прошли вдоль перрона, рассматривая развалины. К освобождению в июле 1944
+года более 80 % города лежало в руинах. Привокзальную площадь стали
+перестраивать в конце 1940-х годов по проекту ленинградского архитектора
+Бориса Рубаненко: две 11-этажные башни (строительство начато в 1947 г.)
+стали жилыми домами железнодорожников и были заселены в середине
+1950-х.</p>
+<p><strong>Что увидеть.</strong> На одной башне — трофейные немецкие
+часы с циферблатом диаметром 3,5 м (самые большие в Беларуси), на другой
+— литой герб БССР. Обратите внимание на скульптуры: партизанка,
+колхозница, инженер и солдат. В 1970-х их сняли из-за ветхости бетона и
+в 2004 году восстановили из силумина.</p>
+<p><strong>Значение.</strong> Ансамбль в стиле послевоенного
+неоклассицизма («сталинского ампира») — визитная карточка Минска и
+первый образ восстановленного города. Архитектор Ю. Градов, ученик
+Рубаненко, видел в башнях продолжение традиции въездных башен старого
+минского Замчища.</p>
+<p><strong>Интересный факт.</strong> Часы — военный трофей: город,
+разрушенный войной, буквально отсчитывает время механизмом, вывезенным
+из Германии.</p>
+<p><strong>Обратите внимание.</strong> Встаньте на оси улицы Кирова:
+башни работают как раскрытые ворота — отсюда видно, как классическая
+композиция «пропускает» вас в город.</p>
+<p><strong>Переход →</strong> По улице Кирова и улице Ленина — 1,2 км, ≈
+16 мин пешком. От архитектуры восстановления — к тому, как
+восстанавливали культуру.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.8919,27.5518~53.8984,27.5606&rtt=pd" target="_blank" rel="noopener">Пешком к № 2 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.8919,27.5518&destination=53.8984,27.5606&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-2" data-tags="B R" style="--ch:#B8925A">
+  <header class="stop-head">
+    <span class="badge">02</span>
+    <div><p class="eyebrow">Глава I · Прибытие: город из руин</p>
+    <h3>Национальный художественный музей</h3><div class="chips"><span class="chip chip-B chip-main" title="Самостоятельное белорусское наследие">Б · Беларусь</span><span class="chip chip-R" title="Непосредственно российский исторический сюжет">Р · Россия</span></div></div>
+  </header>
+  <figure><img src="img/art_building.jpg" alt="Национальный художественный музей" loading="lazy">
+    <figcaption>Фото: Rakoon, CC0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Главное художественное собрание Беларуси; русская коллекция собрана при участии Третьяковки, Русского музея и коллекционеров Москвы</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>ул. Ленина, 20</dd></div><div><dt>На месте</dt><dd>75 мин</dd></div><div><dt>Дальше</dt><dd>пешком по ул. Ленина и пр. Независимости (или метро до «Площади Победы») · 1,5 км · 20 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> История музея — это история одной
+картины. Осень 1889 года, кисть Исаака Левитана. В 1941 году её увезли
+захватчики, а в 1944-м нашли брошенной в недостроенном здании ЦК в
+Минске.</p>
+<p><strong>История.</strong> Музей создан постановлением СНК БССР 24
+января 1939 года как Государственная картинная галерея БССР. Основой
+собрания стали фонды музеев Минска, Витебска, Могилёва и Гомеля;
+несколько работ передали в дар Третьяковская галерея, Русский музей,
+Музей изобразительных искусств им. А. С. Пушкина и Эрмитаж. Осенью 1939
+года поступила часть коллекции Радзивиллов из Несвижа. К 1941 году в
+фондах было 2711 произведений — почти всё было вывезено в годы
+оккупации, вернулось около 500. С 1944 по 1977 год музеем руководила
+Елена Аладова: по советам И. Грабаря и П. Корина она покупала русскую
+живопись у коллекционеров Москвы и Ленинграда (43 работы — из собрания
+певицы Лидии Руслановой). Здание архитектора Михаила Бакланова на улице
+Ленина открылось в 1957 году.</p>
+<p><strong>Что увидеть.</strong> Фронтон венчает скульптура Андрея
+Бембеля «Слава». Внутри — коллекция русского искусства XVIII — начала XX
+века (более 5 тыс. произведений: Тропинин, Айвазовский, Шишкин, Куинджи,
+Репин, Левитан, Врубель), портреты Радзивиллов, натюрморты Ивана
+Хруцкого, пейзажи Витольда Бялыницкого-Бирули.</p>
+<p><strong>Значение.</strong> Главное художественное собрание Беларуси.
+Связь с Россией здесь документальна: и дары российских музеев, и
+послевоенные покупки у московских и ленинградских собирателей.</p>
+<p><strong>Интересный факт.</strong> Многие «белорусские» художники XIX
+века учились в петербургской Академии художеств — например, Аполлинарий
+Горавский, друг Павла Третьякова.</p>
+<p><strong>Обратите внимание.</strong> Найдите в залах русского
+искусства левитановскую «Осень» и вспомните, где её нашли в 1944
+году.</p>
+<p><strong>Переход →</strong> По улице Ленина к проспекту Независимости
+и вдоль него — 1,5 км, ≈ 20 мин (или 1 станция метро
+«Купаловская/Октябрьская» → «Площадь Победы»). Теперь — в XIX век.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.8984,27.5606~53.9078,27.5716&rtt=pd" target="_blank" rel="noopener">Пешком к № 3 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.8984,27.5606&destination=53.9078,27.5716&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-3" data-tags="R O" style="--ch:#7A1F2B">
+  <header class="stop-head">
+    <span class="badge">03</span>
+    <div><p class="eyebrow">Глава II · Ось Независимости: от партии до Победы</p>
+    <h3>Дом-музей I съезда РСДРП</h3><div class="chips"><span class="chip chip-R chip-main" title="Непосредственно российский исторический сюжет">Р · Россия</span><span class="chip chip-O" title="Общая история Российской империи и СССР">О · Общая история</span></div></div>
+  </header>
+  <figure><img src="img/rsdrp.jpg" alt="Дом-музей I съезда РСДРП" loading="lazy">
+    <figcaption>Фото: Cmapm, CC BY-SA 3.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Здесь в марте 1898 года девять делегатов под видом именин основали Российскую социал-демократическую рабочую партию</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>пр. Независимости, 31а</dd></div><div><dt>На месте</dt><dd>30 мин</dd></div><div><dt>Дальше</dt><dd>пешком через мост · 0,35 км · 5 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Март 1898 года. В деревянном доме на
+Захарьевской улице празднуют именины жены железнодорожного служащего. На
+самом деле это прикрытие: за столом — нелегальный съезд, который
+провозгласит новую партию.</p>
+<p><strong>История.</strong> С 1 по 3 (13–15) марта 1898 года в квартире
+П. В. Румянцева прошёл I съезд Российской социал-демократической рабочей
+партии. Девять делегатов представляли «Союзы борьбы» Петербурга, Москвы,
+Киева и Екатеринослава, группу «Рабочей газеты» и Бунд: С. Радченко, А.
+Ванновский, П. Тучапский, К. Петрусевич, Б. Эйдельман, Н. Вигдорчик, А.
+Кремер, А. Мутник, Ш. Кац. Протоколов не вели. Съезд избрал ЦК из трёх
+человек; «Манифест» партии написал П. Б. Струве. Через несколько недель
+восемь из девяти делегатов были арестованы. Музей открылся 14 марта 1923
+года; в годы войны дом сгорел, в 1948 году восстановлен по проекту И.
+Володько, в 1953 году передвинут ближе к Свислочи.</p>
+<p><strong>Что увидеть.</strong> Мемориальные комнаты с воссозданной в
+1954 году обстановкой 1898 года; экспозиции «Минск в конце XIX — начале
+XX века», «Съезд в лицах», «Жандармский сыск».</p>
+<p><strong>Значение.</strong> Единственная точка маршрута с прямым
+сюжетом российской государственности: Минск тогда был губернским городом
+Российской империи, а партия, основанная здесь, позже раскололась на
+большевиков и меньшевиков (1903). Из большевистского крыла выросла
+правящая партия СССР.</p>
+<p><strong>Интересный факт.</strong> Название «Российская
+социал-демократическая партия» приняли пятью голосами против четырёх;
+слово «рабочая» добавили позже, при составлении «Манифеста». Ленина на
+съезде не было — он находился в сибирской ссылке.</p>
+<p><strong>Обратите внимание.</strong> Сравните скромный бревенчатый дом
+с масштабом проспекта вокруг — так выглядит «точка отсчёта» большой
+политической истории.</p>
+<p><strong>Переход →</strong> 350 м, ≈ 5 мин пешком по мосту через
+Свислочь. От истоков государства — к памяти о самой тяжёлой войне.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.9078,27.5716~53.9087,27.5751&rtt=pd" target="_blank" rel="noopener">Пешком к № 4 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.9078,27.5716&destination=53.9087,27.5751&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-4" data-tags="O R" style="--ch:#7A1F2B">
+  <header class="stop-head">
+    <span class="badge">04</span>
+    <div><p class="eyebrow">Глава II · Ось Независимости: от партии до Победы</p>
+    <h3>Площадь Победы</h3><div class="chips"><span class="chip chip-O chip-main" title="Общая история Российской империи и СССР">О · Общая история</span><span class="chip chip-R" title="Непосредственно российский исторический сюжет">Р · Россия</span></div></div>
+  </header>
+  <figure><img src="img/pobeda.jpg" alt="Площадь Победы" loading="lazy">
+    <figcaption>Фото: Redline, CC BY-SA 3.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Монумент 1954 года, Вечный огонь и капсулы с землёй городов-героев, включая Москву</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>пр. Независимости</dd></div><div><dt>На месте</dt><dd>20 мин</dd></div><div><dt>Дальше</dt><dd>пешком по набережной Свислочи · 1,7 км · 23 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Этот монумент лучше читать снизу вверх:
+каждая его часть — отдельная фраза о войне.</p>
+<p><strong>История.</strong> До 1958 года площадь называлась Круглой.
+Монумент Победы открыт в 1954 году к 10-летию освобождения Белоруссии.
+На конкурс 1950 года поступило более 70 проектов из разных городов СССР;
+победили архитекторы Г. Заборский и В. Король. 3 июля 1961 года
+генерал-полковник А. С. Бурдейный зажёг здесь Вечный огонь. 1 июля 1984
+года на площади установили капсулы с землёй городов-героев — Москвы,
+Ленинграда, Сталинграда, Киева, Одессы, Севастополя, Керчи,
+Новороссийска, Тулы и Брестской крепости; в 1985 году добавили Смоленск
+и Мурманск.</p>
+<p><strong>Что увидеть.</strong> Читаем снизу вверх: четыре бронзовых
+венка — четыре фронта, освобождавшие Беларусь; меч, обвитый лавром (С.
+Салтыков); четыре горельефа на постаменте — «9 мая 1945 г.» (А.
+Бембель), «Слава погибшим героям» (З. Азгур), «Советская армия в годы
+Великой Отечественной войны» (С. Селиханов), «Партизаны Белоруссии» (А.
+Глебов); 38-метровый гранитный обелиск с белорусским орнаментом; на
+вершине — орден Победы. Под площадью — Мемориальный зал (открыт 8 мая
+1985 г.) с именами Героев Советского Союза.</p>
+<p><strong>Значение.</strong> Главный мемориал центра Минска и
+обязательная точка протокольных визитов.</p>
+<p><strong>Интересный факт.</strong> С 3 июля 1984 года здесь несёт
+вахту Пост № 1 — почётный караул старшеклассников минских школ.</p>
+<p><strong>Обратите внимание.</strong> Найдите капсулу с землёй Москвы —
+это самая наглядная «встреча двух столиц» на маршруте.</p>
+<p><strong>Переход →</strong> Вдоль набережной Свислочи на запад — 1,7
+км, ≈ 23 мин. Река приведёт к самому старому Минску.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.9087,27.5751~53.908,27.5556&rtt=pd" target="_blank" rel="noopener">Пешком к № 5 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.9087,27.5751&destination=53.908,27.5556&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-5" data-tags="B O" style="--ch:#3A4A57">
+  <header class="stop-head">
+    <span class="badge">05</span>
+    <div><p class="eyebrow">Глава III · Берега Свислочи: старый город и новая память</p>
+    <h3>Троицкое предместье</h3><div class="chips"><span class="chip chip-B chip-main" title="Самостоятельное белорусское наследие">Б · Беларусь</span><span class="chip chip-O" title="Общая история Российской империи и СССР">О · Общая история</span></div></div>
+  </header>
+  <figure><img src="img/troick.jpg" alt="Троицкое предместье" loading="lazy">
+    <figcaption>Фото: Homoatrox, CC BY-SA 3.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Старейший район Минска на левом берегу Свислочи, восстановленный в 1980–1985 годах</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>ул. Максима Богдановича</dd></div><div><dt>На месте</dt><dd>30 мин</dd></div><div><dt>Дальше</dt><dd>пешком по мостику на остров · 0,3 км · 4 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Перед вами старый Минск — и одновременно
+один из самых интересных реставрационных проектов советского времени.
+Важно понимать: многое здесь не сохранилось, а было собрано заново.</p>
+<p><strong>История.</strong> Поселение на Троицкой горе возникло на
+левом берегу Свислочи в XII–XIII веках; раскопки 1976 года подтвердили
+культурный слой конца XII века. Здесь сходились дороги из Вильни,
+Полоцка, Борисова и Могилёва, шумел Троицкий рынок. Название, по
+наиболее распространённой версии, связано с первым католическим храмом
+Минска — костёлом Святой Троицы. После вхождения Минска в Российскую
+империю (1793) главной улицей стала Александровская — в честь императора
+Александра I (сейчас улица Максима Богдановича). В 1980–1985 годах
+западную часть предместья восстановили архитекторы Л. Левин, Ю. Градов и
+С. Багласов.</p>
+<p><strong>Что увидеть.</strong> Двух-трёхэтажные дома с черепичными
+крышами, Старовиленскую улицу, набережную с видом на Немигу и Верхний
+город, литературный музей Максима Богдановича (открыт в 1991 г.).</p>
+<p><strong>Значение.</strong> Один из символов исторического Минска и
+пример того, как город возвращал себе «довоенную» среду.</p>
+<p><strong>Интересный факт.</strong> Классик белорусской литературы
+Максим Богданович родился здесь в 1891 году, а юность провёл в России —
+в Нижнем Новгороде и Ярославле.</p>
+<p><strong>Обратите внимание.</strong> Посмотрите на дома как на
+реставрационный документ 1980-х, а не как на «нетронутую старину», — это
+честный взгляд на историю места.</p>
+<p><strong>Переход →</strong> 300 м, ≈ 4 мин: по пешеходному мостику на
+остров прямо у набережной предместья.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.908,27.5556~53.9096,27.5545&rtt=pd" target="_blank" rel="noopener">Пешком к № 6 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.908,27.5556&destination=53.9096,27.5545&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-6" data-tags="O B" style="--ch:#3A4A57">
+  <header class="stop-head">
+    <span class="badge">06</span>
+    <div><p class="eyebrow">Глава III · Берега Свислочи: старый город и новая память</p>
+    <h3>Остров слёз</h3><div class="chips"><span class="chip chip-O chip-main" title="Общая история Российской империи и СССР">О · Общая история</span><span class="chip chip-B" title="Самостоятельное белорусское наследие">Б · Беларусь</span></div></div>
+  </header>
+  <figure><img src="img/ostrov.jpg" alt="Остров слёз" loading="lazy">
+    <figcaption>Фото: Rob, CC BY 2.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Мемориал воинам-интернационалистам — уроженцам Беларуси, погибшим в Афганистане в 1979–1989 годах</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>остров на Свислочи</dd></div><div><dt>На месте</dt><dd>15 мин</dd></div><div><dt>Дальше</dt><dd>пешком через мост к Немиге · 0,8 км · 10 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Самая тихая остановка маршрута. Здесь не
+нужно много слов — достаточно нескольких цифр.</p>
+<p><strong>История.</strong> Мемориал посвящён воинам-интернационалистам
+— уроженцам Беларуси, погибшим в Афганистане в 1979–1989 годах. В войне
+участвовало более 30 тыс. белорусов: погибли 789 человек, 12 пропали без
+вести, 718 стали инвалидами. Строительство началось в 1988 году, когда
+война ещё шла: на острове положили валун с изображением Богоматери.
+Комплекс по проекту группы архитекторов и скульпторов под руководством
+Юрия Павлова (победитель конкурса) открыт 3 августа 1996 года.</p>
+<p><strong>Что увидеть.</strong> Часовню, силуэт которой повторяет
+первоначальный облик храма Евфросинии Полоцкой XII века; фигуры
+скорбящих женщин — матерей, жён и сестёр; камни с названиями афганских
+провинций; маленького плачущего ангела.</p>
+<p><strong>Значение.</strong> Мемориал объединяет общую советскую
+историю и национальную белорусскую память: часовня в формах древнего
+полоцкого зодчества — сознательный выбор.</p>
+<p><strong>Интересный факт.</strong> На стенах часовни — 771 имя: это
+уроженцы Беларуси и те, кто похоронен на белорусской земле. Расхождение
+с числом 789 объясняется разными принципами подсчёта.</p>
+<p><strong>Обратите внимание.</strong> Дата 15 февраля — день вывода
+советских войск из Афганистана (1989) — отмечается как день памяти и в
+Беларуси, и в России.</p>
+<p><strong>Переход →</strong> 770 м, ≈ 10 мин: через пешеходный мост на
+правый берег, к перекрёстку проспекта Победителей и улицы Немиги.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.9096,27.5545~53.9051,27.5526&rtt=pd" target="_blank" rel="noopener">Пешком к № 7 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.9096,27.5545&destination=53.9051,27.5526&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-7" data-tags="O" style="--ch:#3A4A57">
+  <header class="stop-head">
+    <span class="badge">07</span>
+    <div><p class="eyebrow">Глава III · Берега Свислочи: старый город и новая память</p>
+    <h3>Горельеф «Солидарность»</h3><div class="chips"><span class="chip chip-O chip-main" title="Общая история Российской империи и СССР">О · Общая история</span></div></div>
+  </header>
+  <figure><img src="img/solid.jpg" alt="Горельеф «Солидарность»" loading="lazy">
+    <figcaption>Фото: Julian Nyča, CC BY-SA 4.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Шествие народов разных стран на фасаде бывшего Дома моделей — советский интернационализм в камне, 1979 год</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>пр. Победителей, 1</dd></div><div><dt>На месте</dt><dd>10 мин</dd></div><div><dt>Дальше</dt><dd>пешком по ул. Раковской · 0,4 км · 5 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Найдите в этой толпе знакомое лицо. Его
+не будет: здесь изображены не конкретные люди, а идея — народы разных
+стран, идущие вместе.</p>
+<p><strong>История.</strong> Рельеф появился на фасаде Дома моделей в
+1979 году. Авторы — скульптор Анатолий Артимович (в части публикаций —
+Арцимович) и художник-монументалист Анатолий Яскин. Задача была
+градостроительной — скульптурой «закрепить» угол в начале Парковой
+магистрали (ныне проспект Победителей). По данным портала Onliner,
+рельеф заменил прежнее панно в преддверии Олимпиады-1980, футбольные
+матчи которой проходили и в Минске.</p>
+<p><strong>Что увидеть.</strong> Плотное шествие фигур — людей разных
+народов и рас, марш в защиту прав и свобод. В одной из публикаций
+(tut.by) участников марша соотносят с жителями СССР, Вьетнама, Китая,
+Индии, Палестины, Чили, Кубы и Анголы; это толкование подтверждено одним
+источником.</p>
+<p><strong>Значение.</strong> Яркий пример советского монументального
+искусства 1970-х и официальной идеологии интернационализма.</p>
+<p><strong>Интересный факт.</strong> В публикациях встречаются оба
+термина — «барельеф» и «горельеф». Осенью 2026 года рабочую гипсовую
+модель показывали в Музее-мастерской Заира Азгура: по оценке авторов
+публикации, она ближе к первоначальному замыслу, чем металлическое
+воплощение.</p>
+<p><strong>Обратите внимание.</strong> Отступите на противоположную
+сторону улицы: рельеф рассчитан на взгляд издалека и из движения.</p>
+<p><strong>Переход →</strong> 400 м, ≈ 5 мин: на запад по улице
+Раковской.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.9051,27.5526~53.9051,27.548&rtt=pd" target="_blank" rel="noopener">Пешком к № 8 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.9051,27.5526&destination=53.9051,27.548&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-8" data-tags="B" style="--ch:#3A4A57">
+  <header class="stop-head">
+    <span class="badge">08</span>
+    <div><p class="eyebrow">Глава III · Берега Свислочи: старый город и новая память</p>
+    <h3>Раковское предместье</h3><div class="chips"><span class="chip chip-B chip-main" title="Самостоятельное белорусское наследие">Б · Беларусь</span></div></div>
+  </header>
+  <figure><img src="img/rakov.jpg" alt="Раковское предместье" loading="lazy">
+    <figcaption>Фото: Zedlik, CC BY-SA 3.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Квартал с планировкой XVII века и застройкой XIX века: белорусский и еврейский Минск</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>ул. Раковская</dd></div><div><dt>На месте</dt><dd>30 мин</dd></div><div><dt>Дальше</dt><dd>пешком по пр. Победителей (по пути — мемориал «Яма») · 1,8 км · 24 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Город, который не снесли до конца.
+Раковское предместье — редкий для Минска квартал, где улицы сохранили
+планировку XVII века, а дома — облик XIX.</p>
+<p><strong>История.</strong> Название дано по дороге на местечко Раков,
+проходившей здесь. Заселение началось в XI–XII веках, окончательно
+предместье сложилось во второй половине XV века, а сетка улиц — к XVII
+веку. Здесь стояли Петропавловская и Воскресенская церкви, монастырь
+кармелитов. В XVIII–XIX веках район заселяла преимущественно еврейская
+беднота, работали мастерские и небольшие фабрики. В 1941–1943 годах
+часть предместья входила в Минское гетто. При прокладке Парковой
+магистрали в 1960–70-х годах были утрачены многие постройки, в том числе
+Большая (Холодная) синагога XVI века.</p>
+<p><strong>Что увидеть.</strong> Застройку улицы Раковской XIX века,
+здания бывшей синагоги и иешивы, обновлённую территорию бывшего
+хлебозавода № 1 (закрыт в 2016 г.) — новое общественное
+пространство.</p>
+<p><strong>Значение.</strong> Предместье показывает многонациональный и
+многоконфессиональный Минск — самостоятельный пласт белорусской истории,
+связанный с Россией лишь через имперский период (черта оседлости).</p>
+<p><strong>Интересный факт.</strong> Улицы предместья — «отпечаток»
+дороги на Раков: город рос вдоль торговых путей.</p>
+<p><strong>Обратите внимание.</strong> Сравните масштаб двухэтажных
+домов с проспектом Победителей в двух шагах — так видна граница между
+старым и советским городом.</p>
+<p><strong>Переход →</strong> 1,8 км, ≈ 24 мин на север вдоль проспекта
+Победителей. По пути — мемориал «Яма» на ул. Мельникайте (место
+массового расстрела узников гетто 2 марта 1942 г.) — дополнительная
+точка, продолжающая тему предместья.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.9051,27.548~53.9163,27.5379&rtt=pd" target="_blank" rel="noopener">Пешком к № 9 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.9051,27.548&destination=53.9163,27.5379&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-9" data-tags="O S R" style="--ch:#2B2B2E">
+  <header class="stop-head">
+    <span class="badge">09</span>
+    <div><p class="eyebrow">Глава IV · Проспект Победителей: город-герой</p>
+    <h3>Музей истории Великой Отечественной войны</h3><div class="chips"><span class="chip chip-O chip-main" title="Общая история Российской империи и СССР">О · Общая история</span><span class="chip chip-S" title="Современные связи двух стран">С · Современность</span><span class="chip chip-R" title="Непосредственно российский исторический сюжет">Р · Россия</span></div></div>
+  </header>
+  <figure><img src="img/museum.jpg" alt="Музей истории Великой Отечественной войны" loading="lazy">
+    <figcaption>Фото: Julian Nyča, CC BY-SA 4.0, Wikimedia Commons</figcaption></figure>
+  <p class="lede">Музей, начавшийся с выставки 1942 года в Москве; новое здание открыто в 2014 году президентами Беларуси и России</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>пр. Победителей, 8</dd></div><div><dt>На месте</dt><dd>90 мин</dd></div><div><dt>Дальше</dt><dd>60 м до стелы · 0,06 км · 1 мин</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Это музей, который начался в Москве —
+ещё до того, как был освобождён Минск.</p>
+<p><strong>История.</strong> В ноябре 1942 года в Государственном
+историческом музее в Москве открылась выставка «Белоруссия живёт,
+Белоруссия борется…» из материалов, доставленных с оккупированной
+территории. 30 сентября 1943 года ЦК КП(б)Б постановил создать на её
+основе музей. Он открылся в освобождённом Минске 22 октября 1944 года —
+во время войны. Сам музей называет себя первым в мире музеем истории
+Великой Отечественной войны. В 1966 году он переехал в здание на
+Центральной (ныне Октябрьской) площади, а 2 июля 2014 года, накануне
+70-летия освобождения Минска, президенты Беларуси и России открыли новое
+здание (архитектор В. Крамаренко).</p>
+<p><strong>Что увидеть.</strong> Фасад — символический салют Победы с
+десятью событиями войны: от обороны Брестской крепости до Знамени Победы
+над Рейхстагом. Внутри — 10 тематических залов и Зал Победы со
+стеклянным куполом. Собрание — более 154 тыс. предметов; рукописные
+партизанские журналы и самодельное партизанское оружие имеют статус
+историко-культурной ценности высшей категории.</p>
+<p><strong>Значение.</strong> Крупнейшее в Беларуси собрание по истории
+Великой Отечественной войны, самый посещаемый музей страны (около 570
+тыс. посетителей в год) и главный музей партизанского движения.</p>
+<p><strong>Интересный факт.</strong> 3 июля — день освобождения Минска в
+1944 году — в Беларуси отмечается как День Независимости.</p>
+<p><strong>Обратите внимание.</strong> Рукописные партизанские журналы
+1941–1944 годов — «энциклопедия» жизни партизанских отрядов, написанная
+от руки в лесу.</p>
+<p><strong>Переход →</strong> 60 м: стела стоит прямо перед музеем, они
+образуют единый ансамбль.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=53.9163,27.5379~53.9159,27.5381&rtt=pd" target="_blank" rel="noopener">Пешком к № 10 · Яндекс Карты</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&origin=53.9163,27.5379&destination=53.9159,27.5381&travelmode=walking" target="_blank" rel="noopener">Google Maps</a></div>
+</article>
+
+<article class="stop" id="stop-10" data-tags="O" style="--ch:#2B2B2E">
+  <header class="stop-head">
+    <span class="badge">10</span>
+    <div><p class="eyebrow">Глава IV · Проспект Победителей: город-герой</p>
+    <h3>Стела «Минск — город-герой»</h3><div class="chips"><span class="chip chip-O chip-main" title="Общая история Российской империи и СССР">О · Общая история</span></div></div>
+  </header>
+  <figure><img src="img/stela.jpg" alt="Стела «Минск — город-герой»" loading="lazy">
+    <figcaption>Фото: Vseslav, Public domain, Wikimedia Commons</figcaption></figure>
+  <p class="lede">45-метровая стела 1985 года в честь звания, присвоенного Минску 26 июня 1974 года</p>
+  <dl class="meta"><div><dt>Адрес</dt><dd>пр. Победителей</dd></div><div><dt>На месте</dt><dd>15 мин</dd></div><div><dt>Финиш</dt><dd>метро «Немига» ≈ 1,5 км</dd></div></dl>
+  <details><summary>Читать полный текст остановки</summary><div class="full"><p><strong>Вступление.</strong> Финал маршрута — звание, которое Минск
+получил через 30 лет после освобождения.</p>
+<p><strong>История.</strong> Указом Президиума Верховного Совета СССР от
+26 июня 1974 года Минску присвоено почётное звание «Город-герой» — за
+мужество жителей, подпольщиков и партизан. Стела открыта в 1985 году, к
+40-летию Победы. Авторы — скульптор В. Занкович, архитекторы В.
+Крамаренко, В. Евсеев, В. Романенко.</p>
+<p><strong>Что увидеть.</strong> Стелу высотой 45 м, увенчанную медалью
+«Золотая Звезда»; пространство ансамбля с новым зданием музея; панораму
+проспекта Победителей и парка Победы.</p>
+<p><strong>Значение.</strong> В СССР высшей степени отличия удостоены 12
+городов и Брестская крепость-герой. Земля одиннадцати других
+городов-героев и Брестской крепости хранится в капсулах на площади
+Победы (остановка 4) — финал маршрута «рифмуется» с его серединой.</p>
+<p><strong>Интересный факт.</strong> Архитектор В. Крамаренко работал
+над стелой в 1985 году и над новым зданием музея в 2014-м — поэтому
+ансамбль выглядит цельным.</p>
+<p><strong>Обратите внимание.</strong> Посмотрите назад вдоль проспекта:
+вы прошли путь от вокзала, где в 1945 году видели руины, к месту, где
+город получил высшее звание.</p>
+<p><strong>Завершение маршрута.</strong> Ближайшая станция метро —
+«Немига» (≈ 1,5 км) или автобусы по проспекту Победителей.</p>
+</div></details>
+  <div class="nav"><a class="btn" href="https://yandex.ru/maps/?rtext=~53.9159,27.5381&rtt=pd" target="_blank" rel="noopener">Построить маршрут сюда</a></div>
+</article></main>
+  </div>
+
+</section>
+  <section class="band" id="chronology">
+    <h2>Хронология маршрута</h2>
+    <ol class="tl"><li><span class="tl-y">XII–XIII вв.</span><span class="tl-e">Поселение на Троицкой горе</span><a class="tl-n" href="#stop-5">№ 5</a></li><li><span class="tl-y">1793</span><span class="tl-e">Минск — в составе Российской империи</span><a class="tl-n" href="#stop-5">№ 5</a></li><li><span class="tl-y">1898</span><span class="tl-e">I съезд РСДРП</span><a class="tl-n" href="#stop-3">№ 3</a></li><li><span class="tl-y">1939</span><span class="tl-e">Картинная галерея БССР</span><a class="tl-n" href="#stop-2">№ 2</a></li><li><span class="tl-y">1942</span><span class="tl-e">Выставка «Белоруссия живёт…» в Москве</span><a class="tl-n" href="#stop-9">№ 9</a></li><li><span class="tl-y">3.07.1944</span><span class="tl-e">Освобождение Минска</span><a class="tl-n" href="#stop-4">№ 4</a></li><li><span class="tl-y">15.07.1945</span><span class="tl-e">Поезд Сталина в Минске</span><a class="tl-n" href="#stop-1">№ 1</a></li><li><span class="tl-y">1954</span><span class="tl-e">Монумент Победы</span><a class="tl-n" href="#stop-4">№ 4</a></li><li><span class="tl-y">1974</span><span class="tl-e">Звание «Город-герой»</span><a class="tl-n" href="#stop-10">№ 10</a></li><li><span class="tl-y">1979</span><span class="tl-e">«Солидарность»</span><a class="tl-n" href="#stop-7">№ 7</a></li><li><span class="tl-y">1985</span><span class="tl-e">Стела «Минск — город-герой»</span><a class="tl-n" href="#stop-10">№ 10</a></li><li><span class="tl-y">1996</span><span class="tl-e">Остров слёз</span><a class="tl-n" href="#stop-6">№ 6</a></li><li><span class="tl-y">2014</span><span class="tl-e">Новое здание музея ВОВ</span><a class="tl-n" href="#stop-9">№ 9</a></li></ol>
+  </section>
+
+  <section class="band" id="practical">
+    <h2>Перед поездкой</h2>
+    <div class="cols">
+      <div><h4>Из Москвы в Минск</h4>
+        <p>Поезд — от ≈ 7 часов до вокзала Минск-Пассажирский; маршрут начинается прямо у выхода. С 1 октября 2026 года «Ласточки» Москва — Минск отправляются с платформы в «Москва-Сити»: проверьте вокзал в билете.</p>
+        <p>Виза не нужна, взрослым гражданам России достаточно общегражданского или заграничного паспорта. Детям до 14 лет для международных поездок по железной дороге нужен загранпаспорт.</p></div>
+      <div><h4>Как пройти маршрут</h4>
+        <ul><li><b>Один день:</b> старт в 10:00 у вокзала, финиш около 18:00.</li>
+        <li><b>Два полудня:</b> № 1–4 в день приезда, № 5–10 на следующий день.</li>
+        <li><b>Экспресс без музеев:</b> около 3,5 часа.</li>
+        <li>Режим работы музеев проверяйте на их сайтах накануне.</li></ul></div>
+      <div><h4>Пять «узнаваний» и пять различий</h4>
+        <p>Узнаётся: сталинский неоклассицизм, Вечный огонь и Пост № 1, капсулы с землёй городов-героев, метро, русский язык.</p>
+        <p>Отличается: главный праздник — 3 июля, день освобождения Минска; партизанская память; белорусский язык на вывесках; костёлы и следы еврейского города; центр проходится пешком за день.</p></div>
+    </div>
+  </section>
+
+  
+  <section class="band" id="about">
+    <h2>О проекте</h2>
+    <div class="about">
+      <div>
+        <p>Маршрут создан студентами НИУ ВШЭ как групповой проект по курсу «Основы российской государственности», 2026.</p>
+        <p>Каждый факт сверен минимум по двум независимым источникам: официальным сайтам музеев, порталу «Архивы Беларуси», энциклопедиям и научной литературе. Где источники расходятся, мы об этом пишем. Полный список источников — в путеводителе.</p>
+        <p>Режим работы музеев проверяйте на их официальных сайтах накануне визита.</p>
+      </div>
+      <div class="dl">
+        <strong>Путеводитель целиком</strong>
+        <span class="muted">20 страниц: тексты остановок, таблица маршрута, хронология, источники.</span>
+        <a class="btn" href="guide.pdf" download>Скачать PDF · 3,7 МБ</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    Фото — Wikimedia Commons, авторы и лицензии указаны в подписях. Карта © участники OpenStreetMap (ODbL). Расстояния — по пешеходному графу OSM (OSRM). Тексты авторские.
+  </footer>
+</div>
+<script>
+(function () {
+  const marks = [...document.querySelectorAll('.mk')];
+  const stops = [...document.querySelectorAll('.stop')];
+  function focusStop(n) {
+    stops.forEach(s => s.classList.toggle('on', s.id === 'stop-' + n));
+    marks.forEach(m => m.classList.toggle('on', m.dataset.n === String(n)));
+    const el = document.getElementById('stop-' + n);
+    if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  marks.forEach(m => {
+    m.addEventListener('click', () => focusStop(m.dataset.n));
+    m.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusStop(m.dataset.n); } });
+  });
+  let active = null;
+  const btns = [...document.querySelectorAll('.flt')];
+  function applyFilter() {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tag === active)));
+    const match = el => !active || el.dataset.tags.split(' ').includes(active);
+    marks.forEach(m => m.classList.toggle('dim', !match(m)));
+    stops.forEach(s => s.classList.toggle('dim', !match(s)));
+  }
+  btns.forEach(b => b.addEventListener('click', () => { active = active === b.dataset.tag ? null : b.dataset.tag; applyFilter(); }));
+  applyFilter();
+})();
+</script>
+</body>
+</html>
